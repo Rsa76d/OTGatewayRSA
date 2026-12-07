@@ -3,6 +3,9 @@ name: Build
 on:
   workflow_dispatch:
   push:
+    # RSA fork: rsa/* branches are built by build-rsa.yml (d1_mini32 only)
+    branches-ignore:
+      - "rsa/**"
     paths-ignore:
       - "assets/**"
       - "**/*.md"
