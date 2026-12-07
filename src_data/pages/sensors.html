@@ -120,6 +120,7 @@
                       <option value="52" data-i18n>sensors.types.bluetooth</option>
                       <option value="53" data-i18n>sensors.types.dht11</option>
                       <option value="54" data-i18n>sensors.types.dht22</option>
+                      <option value="55" data-i18n>sensors.types.analog</option>
                       <option value="253" data-i18n>sensors.types.heatSetpointTemp</option>
                       <option value="254" data-i18n>sensors.types.manual</option>
                       <option value="255" data-i18n>sensors.types.notConfigured</option>
@@ -273,8 +274,9 @@
               }
 
               switch(parseInt(event.target.value)) {
-                // NTC10K
+                // NTC10K, analog voltage
                 case 50:
+                case 55:
                   parentGpio.classList.remove("hidden");
                   parentAddress.classList.add("hidden");
                   address.removeAttribute("pattern");

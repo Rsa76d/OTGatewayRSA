@@ -59,6 +59,8 @@ public:
     BLUETOOTH               = 52,
     DHT11                   = 53,
     DHT22                   = 54,
+    // RSA: generic ADC voltage input (volts), scaled to the purpose unit by factor/offset
+    ANALOG_VOLTAGE          = 55,
 
     HEATING_SETPOINT_TEMP   = 253,
     MANUAL                  = 254,
@@ -304,6 +306,10 @@ public:
 
         case Type::OT_PRESSURE:
           purpose = Purpose::PRESSURE;
+          break;
+
+        // RSA: the unit follows the configured purpose (e.g. pressure)
+        case Type::ANALOG_VOLTAGE:
           break;
 
         case Type::OT_DHW_FLOW_RATE:

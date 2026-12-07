@@ -22,6 +22,7 @@ inline const char L_SENSORS_SETTINGS[]                     = "SENSORS.SETTINGS";
 inline const char L_SENSORS_DALLAS[]                       = "SENSORS.DALLAS";
 inline const char L_SENSORS_DHT[]                          = "SENSORS.DHT";
 inline const char L_SENSORS_NTC[]                          = "SENSORS.NTC";
+inline const char L_SENSORS_ANALOG[]                       = "SENSORS.ANALOG";
 inline const char L_SENSORS_BLE[]                          = "SENSORS.BLE";
 inline const char L_REGULATOR[]                            = "REGULATOR";
 inline const char L_REGULATOR_PID[]                        = "REGULATOR.PID";

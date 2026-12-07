@@ -3647,6 +3647,7 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
       #endif
       case static_cast<uint8_t>(Sensors::Type::DHT11):
       case static_cast<uint8_t>(Sensors::Type::DHT22):
+      case static_cast<uint8_t>(Sensors::Type::ANALOG_VOLTAGE):
       case static_cast<uint8_t>(Sensors::Type::HEATING_SETPOINT_TEMP):
       case static_cast<uint8_t>(Sensors::Type::MANUAL):
       case static_cast<uint8_t>(Sensors::Type::NOT_CONFIGURED):
@@ -3665,7 +3666,8 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
   // gpio
   if (!src[S_GPIO].isNull()) {
     if (dst.type != Sensors::Type::DALLAS_TEMP && dst.type != Sensors::Type::NTC_10K_TEMP
-        && dst.type != Sensors::Type::DHT11 && dst.type != Sensors::Type::DHT22) {
+        && dst.type != Sensors::Type::DHT11 && dst.type != Sensors::Type::DHT22
+        && dst.type != Sensors::Type::ANALOG_VOLTAGE) {
       if (dst.gpio != GPIO_IS_NOT_CONFIGURED) {
         dst.gpio = GPIO_IS_NOT_CONFIGURED;
         result.changed = true;
@@ -3685,7 +3687,7 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
       if (value == GPIO_IS_NOT_CONFIGURED) {
         valid = true;
 
-      } else if (dst.type == Sensors::Type::NTC_10K_TEMP) {
+      } else if (dst.type == Sensors::Type::NTC_10K_TEMP || dst.type == Sensors::Type::ANALOG_VOLTAGE) {
         valid = GPIO_IS_VALID_INPUT(value);
 
       } else {

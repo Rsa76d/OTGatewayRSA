@@ -1770,7 +1770,7 @@ Task mqttConfigureTask("Configure MQTT", Task::Type::ONCE, [](void*) {
           publishConnectionDynamicSensor(*sensor);
           publishSignalQualityDynamicSensor(*sensor);
 
-        } else if (sensor->type == Sensors::Type::NTC_10K_TEMP) {
+        } else if (sensor->type == Sensors::Type::NTC_10K_TEMP || sensor->type == Sensors::Type::ANALOG_VOLTAGE) {
           publishConnectionDynamicSensor(*sensor);
         }
 

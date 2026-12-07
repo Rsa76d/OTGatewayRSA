@@ -623,6 +623,55 @@ static Task readNtcSensorsTask("Read NTC sensors", [](void*) {
   }
 });
 
+// RSA: generic analog voltage sensors (e.g. 0.5-4.5 V pressure transducer behind a divider).
+// The averaged pin voltage in volts is the raw value; factor/offset convert it to the purpose unit.
+static Task readAnalogSensorsTask("Read analog sensors", [](void*) {
+  for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxSensorId(); sensorId++) {
+    const auto sSensor = Sensors::getSettings(sensorId);
+    if (!sSensor) {
+      continue;
+    }
+
+    if (!sSensor->enabled || sSensor->type != Sensors::Type::ANALOG_VOLTAGE || sSensor->purpose == Sensors::Purpose::NOT_CONFIGURED) {
+      continue;
+    }
+
+    if (sSensor->gpio == GPIO_IS_NOT_CONFIGURED) {
+      continue;
+    }
+
+    uint32_t sum = 0;
+    uint8_t samples = 0;
+    while (samples < 32) {
+      sum += analogReadMilliVolts(sSensor->gpio);
+      samples++;
+    }
+    const float voltage = static_cast<float>(sum) / samples / 1000.0f;
+
+    // A floating or shorted input reads ~0 V: treat it as disconnected.
+    if (voltage < 0.05f) {
+      Sensors::setConnectionStatusById(sensorId, false, false);
+
+      ESP_LOGW(
+        L_SENSORS_ANALOG, "GPIO %hhu, sensor #%hhu '%s', voltage is too low: %.3f",
+        sSensor->gpio, sensorId, sSensor->name, voltage
+      );
+
+      continue;
+    }
+
+    ESP_LOGD(
+      L_SENSORS_ANALOG, "GPIO %hhu, sensor #%hhu '%s', raw voltage: %.3f",
+      sSensor->gpio, sensorId, sSensor->name, voltage
+    );
+
+    Sensors::setValueById(
+      sensorId, voltage,
+      Sensors::ValueType::PRIMARY, true, true
+    );
+  }
+});
+
 #if USE_BLE
 static Task scanBleSensorsTask("Scan BLE sensors", [](void*) {
   scanBleSensors();
@@ -670,6 +719,12 @@ void initSensors() {
     })
     .resume(15000);
   sensorsTaskManager.addTask(readNtcSensorsTask);
+
+  readAnalogSensorsTask.setInterval(2000)
+    .setEnabledWhen([] {
+      return canRunSensors() && Sensors::getAmountByType(Sensors::Type::ANALOG_VOLTAGE, true);
+    });
+  sensorsTaskManager.addTask(readAnalogSensorsTask);
 
   #if USE_BLE
   scanBleSensorsTask.setEnabledWhen([] {
